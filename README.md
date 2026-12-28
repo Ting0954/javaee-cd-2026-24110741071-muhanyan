@@ -4,6 +4,18 @@
 
 ---
 
+## 项目文档索引
+
+| 文档 | 位置 | 说明 |
+|---|---|---|
+| README（本文件） | `README.md` | 项目简介、技术栈、运行步骤、测试账号、常见问题 |
+| 需求文档 | `docs/需求文档.md` | 项目背景、角色权限、功能需求（C1-C5 / F1-F9）、业务规则、非功能需求、验收标准 |
+| 架构与数据库设计文档 | `docs/架构与数据库设计.md` | 分层架构、包结构、8 张表结构详述、ER 关系、关键业务流程、配置说明 |
+| AI 辅助开发日志 | `docs/AI_LOG.md` | AI 在各开发阶段的使用记录、遇到的问题与解决、未采用的方案、人工核对清单 |
+| 数据库脚本 | `sql/init.sql` | 建库建表 + 初始数据（8 表） |
+
+---
+
 ## 一、技术栈
 
 | 类型 | 选型 |
@@ -46,7 +58,7 @@
 ### 第 1 步：下载代码
 ```bash
 # 方式一：git clone
-git clone https://github.com/Ting0954/grade-management.git
+git clone https://github.com/Ting0954/javaee-cd-2026-24110741071-muhanyan.git
 
 # 方式二：直接在 GitHub 页面点 Code → Download ZIP，解压
 ```
@@ -107,6 +119,11 @@ src/main/java/com/grade/GradeManagementApplication.java
 ```
 grade-management/
 ├── pom.xml                    # Maven 依赖
+├── README.md                  # 本文件
+├── docs/                      # 项目文档
+│   ├── 需求文档.md
+│   ├── 架构与数据库设计.md
+│   └── AI_LOG.md
 ├── sql/init.sql                # 建库建表 + 初始数据
 └── src/main/
     ├── java/com/grade/
