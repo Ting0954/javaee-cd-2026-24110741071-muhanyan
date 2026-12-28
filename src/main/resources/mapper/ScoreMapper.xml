@@ -33,14 +33,14 @@
                            total_score, rank_in_class, is_pass, makeup_status)
         VALUES (#{studentId}, #{courseId}, #{classId}, #{termId},
                 #{usualScore}, #{midScore}, #{finalScore},
-                #{totalScore}, #{rankInClass}, #{isPass}, #{makeupStatus})
+                #{totalScore}, #{rankInClass}, #{isPass}, COALESCE(#{makeupStatus}, '无'))
     </insert>
 
     <update id="update" parameterType="com.grade.entity.Score">
         UPDATE score
         SET usual_score = #{usualScore}, mid_score = #{midScore}, final_score = #{finalScore},
             total_score = #{totalScore}, rank_in_class = #{rankInClass},
-            is_pass = #{isPass}, makeup_status = #{makeupStatus}
+            is_pass = #{isPass}, makeup_status = COALESCE(#{makeupStatus}, '无')
         WHERE id = #{id}
     </update>
 
