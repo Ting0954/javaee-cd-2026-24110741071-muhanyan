@@ -41,6 +41,13 @@
 
     <script th:inline="javascript">
         var count = [[${s.count}]];
+        var seg = {
+            g90: [[${s.g90}]],
+            g80: [[${s.g80}]],
+            g70: [[${s.g70}]],
+            g60: [[${s.g60}]],
+            below60: [[${s.below60}]]
+        };
         var distChart = echarts.init(document.getElementById('distChart'));
         distChart.setOption({
             title: { text: '分数段分布（柱状图）' },
@@ -48,7 +55,7 @@
             yAxis: { type: 'value', minInterval: 1 },
             series: [{
                 type: 'bar',
-                data: [[${s.g90}], [[${s.g80}]], [[${s.g70}]], [[${s.g60}]], [[${s.below60}]]],
+                data: [seg.g90, seg.g80, seg.g70, seg.g60, seg.below60],
                 label: { show: true, position: 'top' }
             }]
         });

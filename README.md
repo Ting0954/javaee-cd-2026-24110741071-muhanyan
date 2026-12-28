@@ -6,13 +6,13 @@
 
 ## 项目文档索引
 
-| 文档 | 位置 | 说明 |
+| 文档 | 位置 | 包含内容 |
 |---|---|---|
-| README（本文件） | `README.md` | 项目简介、技术栈、运行步骤、测试账号、常见问题 |
-| 需求文档 | `docs/需求文档.md` | 项目背景、角色权限、功能需求（C1-C5 / F1-F9）、业务规则、非功能需求、验收标准 |
-| 架构与数据库设计文档 | `docs/架构与数据库设计.md` | 分层架构、包结构、8 张表结构详述、ER 关系、关键业务流程、配置说明 |
-| AI 辅助开发日志 | `docs/AI_LOG.md` | AI 在各开发阶段的使用记录、遇到的问题与解决、未采用的方案、人工核对清单 |
-| 数据库脚本 | `sql/init.sql` | 建库建表 + 初始数据（8 表） |
+| README（本文件） | `README.md` | 项目简介、技术栈、运行环境、6 步运行步骤、测试账号、目录结构、常见问题、互评说明 |
+| 需求文档 | `docs/需求文档.md` | 项目背景与目标、用户角色与权限、功能需求（核心 C1–C5 / 扩展 F1–F9）、业务规则、**非功能需求**、**验收标准**、需求编号速查表 |
+| 架构与数据库设计文档 | `docs/架构与数据库设计.md` | 分层架构图、分层职责、关键设计决策、完整包结构、**关键类清单与职责（controller 8 / service 4 / mapper 8 / entity 8 / dto 4）**、8 张表逐字段说明、ER 关系、关键业务流程图、配置说明、技术风险 |
+| AI 辅助开发日志 | `docs/AI_LOG.md` | 16 个开发阶段的 AI 使用记录、遇到的问题与解决、未采用的方案、提交信息规范与提交记录对应、人工核对清单 |
+| 数据库脚本 | `sql/init.sql` | 建库建表（8 张基础表 + 1 个兼容视图）+ 完整演示数据（3 班级 / 6 课程 / 15 账号 / 11 学生 / 5 条成绩） |
 
 ---
 
@@ -22,8 +22,10 @@
 |---|---|
 | 后端 | Spring Boot 2.7.18（JDK 1.8） |
 | 持久层 | MyBatis 2.3.2 |
-| 数据库 | MySQL 5.7+（8.0 也可） |
-| 前端 | Thymeleaf + Bootstrap 风格 CSS + ECharts + Font Awesome |
+| 数据库 | MySQL 5.7+（8.0 也可），库名 `grade_management`，字符集 utf8mb4 |
+| 前端模板 | Thymeleaf（服务端渲染） |
+| 前端样式 | 自定义 `static/css/style.css` + Font Awesome 6.5.1（CDN：`cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css`） |
+| 图表库 | ECharts 5（CDN：`cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js`，仅在 `teacher/statsView.html` 引入） |
 | 构建 | Maven |
 
 > ⚠️ 必须用 **JDK 1.8**（项目 SDK 选 1.8），JDK 17/21 会导致 Lombok 编译报错。
@@ -69,9 +71,10 @@ git clone https://github.com/Ting0954/javaee-cd-2026-24110741071-muhanyan.git
 sql/init.sql
 ```
 这个脚本会自动：
-- 创建数据库 `grade_management`
-- 创建 8 张表（班级、课程、学期、用户、学生、任课、成绩、系统参数）
-- 写入初始测试数据（班级、课程、学期、8 个用户、5 个学生、权重参数）
+- 创建数据库 `grade_management`（utf8mb4）
+- 创建 8 张表：`class_info`（班级）、`course`（课程）、`term`（学期）、`sys_user`（用户）、`student`（学生）、`teacher_course`（任课关系）、`score`（成绩）、`parameter`（成绩权重参数表）
+- 另建一个兼容视图 `sys_config`，指向 `parameter`
+- 写入演示数据：3 个班级、6 门课程、1 个学期、15 个账号（1 管理员 + 3 教师 + 11 学生）、11 条学生明细、8 条任课关系、5 条成绩、4 条权重/及格线参数
 
 > 注意：脚本开头有 `DROP DATABASE IF EXISTS grade_management;`，重复执行会清空重建。
 
@@ -153,6 +156,8 @@ grade-management/
 | 8080 端口被占 | application.yml 里改 `server.port: 8081` |
 | 中文乱码 | 数据库必须是 utf8mb4（init.sql 已设好） |
 | 登录页能开但数据为空 | 确认跑过 `sql/init.sql`、数据库里有 grade_management 库 |
+| 统计页图表不显示 / 页面报错 | 图表库走 CDN，需要能访问 `cdn.jsdelivr.net`；内网环境可把 echarts.min.js 下载到 `static/js/` 并改本地路径 |
+| 补考状态列空白 | 执行过旧版脚本的数据 `makeup_status` 可能为 NULL，执行 `UPDATE score SET makeup_status='无' WHERE makeup_status IS NULL;` |
 
 ---
 
