@@ -3,19 +3,19 @@
 <mapper namespace="com.grade.mapper.SysConfigMapper">
 
     <select id="selectAll" resultType="com.grade.entity.SysConfig">
-        SELECT * FROM sys_config
+        SELECT * FROM parameter
     </select>
 
     <select id="selectByKey" resultType="com.grade.entity.SysConfig">
-        SELECT * FROM sys_config WHERE config_key = #{configKey}
+        SELECT * FROM parameter WHERE config_key = #{configKey}
     </select>
 
     <insert id="insert" parameterType="com.grade.entity.SysConfig" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO sys_config (config_key, config_value, remark)
+        INSERT INTO parameter (config_key, config_value, remark)
         VALUES (#{configKey}, #{configValue}, #{remark})
     </insert>
 
     <update id="update" parameterType="com.grade.entity.SysConfig">
-        UPDATE sys_config SET config_value = #{configValue}, remark = #{remark} WHERE config_key = #{configKey}
+        UPDATE parameter SET config_value = #{configValue}, remark = #{remark} WHERE config_key = #{configKey}
     </update>
 </mapper>
