@@ -249,7 +249,11 @@
 | `767c054` | `feat: 班级学生成绩管理系统完整实现（Spring Boot 2.7 + MyBatis + MySQL + Thymeleaf）` | 66 个源码、模板、配置、脚本文件推送到课程仓库 main |
 | `f375efd` | `docs: 补充需求文档、架构与数据库设计文档、AI_LOG 并更新 README` | 三份文档 + README 文档索引 |
 | `018bfd1` | `docs: AI_LOG 阶段 8 标注为已验证` | 文档修正 |
-| 本次整改（3 次提交） | `fix(teacher): …` / `feat(db): …` / `docs: …` | 统计页渲染修复、补考状态修复、parameter 表改造、初始化脚本扩充、文档补全 |
+| `633a353` | `fix(teacher): 修正统计页 ECharts 内联表达式解析失败；补考状态为空时默认写「无」` | 统计结果页 500 修复；补考状态空白修复 |
+| `8a190a3` | `feat(db): 权重参数表改名 parameter 并提供 sys_config 兼容视图；init.sql 增加 DROP DATABASE 与完整演示数据` | 表改名 + 兼容视图；脚本可重复执行；演示数据扩充 |
+| `37d6aab` | `docs: 补充类职责清单、前端资源与需求编号速查；AI_LOG 增加提交流程与评审整改记录` | 架构、需求、README、AI_LOG 补全 |
+
+> 上述三次提交在分支 `feature/fix-and-docs` 上完成，通过 Pull Request #1 合并回 `main`，未直接在主分支提交。
 
 ---
 
