@@ -2,52 +2,94 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>预警名单 / 补考管理</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>预警名单 / 补考管理 - 班级学生成绩管理系统</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div class="topbar">
-        <span class="brand"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</span>
-        <span><a href="/home">首页</a> <a href="/logout">退出登录</a></span>
+        <a class="brand" href="/home"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</a>
+        <span class="right">
+            <span class="who"><i class="fa-solid fa-user"></i> <span th:text="${session.loginUser.realName}"></span>（教师）</span>
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出</a>
+        </span>
     </div>
+
     <div class="container">
+        <div class="crumb">
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <span class="sep">/</span>
+            <a href="/teacher/makeup/select">成绩预警 / 补考管理</a>
+            <span class="sep">/</span>
+            <span class="now">预警名单</span>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <h2><span class="ic"><i class="fa-solid fa-triangle-exclamation"></i></span>预警名单（总评不及格）</h2>
+                <p class="sub">共 <b th:text="${#lists.size(items)}"></b> 名不及格学生，可在状态列直接登记补考进度并保存。</p>
+            </div>
+        </div>
+
+        <p th:if="${param.saved}" class="msg msg-ok"><i class="fa-solid fa-circle-check"></i> 补考状态已保存。</p>
+
         <div class="card">
-        <h2>预警名单（总评不及格）</h2>
+            <div th:if="${#lists.isEmpty(items)}" class="empty">
+                <i class="fa-solid fa-circle-check"></i>
+                <div class="t">该次考试没有不及格学生</div>
+                <div>无需预警，也无需安排补考。</div>
+            </div>
 
-    <p th:if="${#lists.isEmpty(items)}" style="color:green;">该次考试无不及格学生，无需预警。✓</p>
+            <div class="table-wrap" th:if="${!#lists.isEmpty(items)}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>学号</th>
+                            <th>姓名</th>
+                            <th class="num">总评</th>
+                            <th class="num">班级排名</th>
+                            <th>补考状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="it : ${items}">
+                            <td class="muted" th:text="${it.studentNo}"></td>
+                            <td th:text="${it.name}"></td>
+                            <td class="num"><b style="color:#dc2626;" th:text="${it.totalScore}"></b></td>
+                            <td class="num" th:text="${it.rankInClass}"></td>
+                            <td>
+                                <form class="row-form" action="/teacher/makeup/update" method="post">
+                                    <input type="hidden" name="courseId" th:value="${courseId}">
+                                    <input type="hidden" name="classId" th:value="${classId}">
+                                    <input type="hidden" name="termId" th:value="${termId}">
+                                    <input type="hidden" name="studentId" th:value="${it.studentId}">
+                                    <select name="status">
+                                        <option value="无" th:selected="${it.makeupStatus == '无'}">无</option>
+                                        <option value="补考中" th:selected="${it.makeupStatus == '补考中'}">补考中</option>
+                                        <option value="已通过补考" th:selected="${it.makeupStatus == '已通过补考'}">已通过补考</option>
+                                        <option value="重修" th:selected="${it.makeupStatus == '重修'}">重修</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-ghost"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-    <table border="1" cellpadding="6" cellspacing="0" th:if="${!#lists.isEmpty(items)}">
-        <tr>
-            <th>学号</th><th>姓名</th><th>总评</th><th>班级排名</th><th>补考状态</th>
-        </tr>
-        <tr th:each="it : ${items}">
-            <td th:text="${it.studentNo}"></td>
-            <td th:text="${it.name}"></td>
-            <td th:text="${it.totalScore}"></td>
-            <td th:text="${it.rankInClass}"></td>
-            <td>
-                <form action="/teacher/makeup/update" method="post">
-                    <input type="hidden" name="courseId" th:value="${courseId}">
-                    <input type="hidden" name="classId" th:value="${classId}">
-                    <input type="hidden" name="termId" th:value="${termId}">
-                    <input type="hidden" name="studentId" th:value="${it.studentId}">
-                    <select name="status">
-                        <option value="无" th:selected="${it.makeupStatus == '无'}">无</option>
-                        <option value="补考中" th:selected="${it.makeupStatus == '补考中'}">补考中</option>
-                        <option value="已通过补考" th:selected="${it.makeupStatus == '已通过补考'}">已通过补考</option>
-                        <option value="重修" th:selected="${it.makeupStatus == '重修'}">重修</option>
-                    </select>
-                    <button>保存</button>
-                </form>
-            </td>
-        </tr>
-    </table>
-
-    <br>
-    <a href="/teacher/makeup/select">返回重新选择</a> |
-    <a href="/home">返回首页</a>
+        <div class="backbar">
+            <div class="left">
+                <a class="back-link" href="/teacher/makeup/select"><i class="fa-solid fa-arrow-left"></i> 返回重新选择</a>
+            </div>
+            <div class="right">
+                <a class="btn btn-ghost" href="/teacher/score/select"><i class="fa-solid fa-pen-to-square"></i> 去修改成绩</a>
+            </div>
         </div>
     </div>
+
+    <div class="footer">班级学生成绩管理系统 · 教师端</div>
 </body>
 </html>

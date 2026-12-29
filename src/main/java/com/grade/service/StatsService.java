@@ -124,6 +124,24 @@ public class StatsService {
     }
 
     /**
+     * 按当前参数（权重、及格线）重算全库所有成绩的总评、及格与排名。
+     * 管理员修改权重/及格线后调用，保证已有记录与新规则一致。
+     * 返回重算的（课程, 班级, 学期）组合数。
+     */
+    public int refreshAll() {
+        List<Score> all = scoreMapper.selectAll();
+        java.util.Set<String> combos = new java.util.LinkedHashSet<>();
+        for (Score s : all) {
+            combos.add(s.getCourseId() + "," + s.getClassId() + "," + s.getTermId());
+        }
+        for (String key : combos) {
+            String[] p = key.split(",");
+            refreshRankAndPass(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]));
+        }
+        return combos.size();
+    }
+
+    /**
      * 重新计算并固化某课程某班级某学期的：总评成绩、是否及格、班级内排名
      * （教师在保存成绩后调用）
      */

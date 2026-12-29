@@ -2,52 +2,93 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>成绩导入</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>成绩批量导入 - 班级学生成绩管理系统</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div class="topbar">
-        <span class="brand"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</span>
-        <span><a href="/home">首页</a> <a href="/logout">退出登录</a></span>
+        <a class="brand" href="/home"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</a>
+        <span class="right">
+            <span class="who"><i class="fa-solid fa-user"></i> <span th:text="${session.loginUser.realName}"></span>（教师）</span>
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出</a>
+        </span>
     </div>
+
     <div class="container">
+        <div class="crumb">
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <span class="sep">/</span>
+            <a href="/teacher/score/select">成绩录入</a>
+            <span class="sep">/</span>
+            <span class="now">批量导入</span>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <h2><span class="ic"><i class="fa-solid fa-file-import"></i></span>批量导入成绩</h2>
+                <p class="sub">先导出成绩表，在 Excel 里改好后另存为 CSV（UTF-8）再上传；也可以直接按模板格式准备 CSV 文件。</p>
+            </div>
+        </div>
+
         <div class="card">
-        <h2>批量导入成绩</h2>
+            <h2><i class="fa-solid fa-list-check"></i> 上传 CSV 文件</h2>
 
-    <p>说明：先<strong>导出成绩表</strong>，在 Excel 里改好后另存为 CSV 再上传；或直接上传 CSV 文件。</p>
-    <p>CSV 格式：<code>学号,姓名,平时成绩,期中成绩,期末成绩</code>（首行表头可保留）</p>
+            <div th:if="${#lists.isEmpty(courses) or #lists.isEmpty(classes)}" class="empty">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div class="t">暂时没有可导入的课程或班级</div>
+                <div>请联系管理员为你分配任课课程与班级。</div>
+            </div>
 
-    <form action="/teacher/score/import" method="post" enctype="multipart/form-data">
-        <label>课程：
-            <select name="courseId">
-                <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.courseName}"></option>
-            </select>
-        </label>
-        &nbsp;&nbsp;
-        <label>班级：
-            <select name="classId">
-                <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.className}"></option>
-            </select>
-        </label>
-        &nbsp;&nbsp;
-        <label>学期：
-            <select name="termId">
-                <option th:each="t : ${terms}" th:value="${t.id}" th:text="${t.termName}"></option>
-            </select>
-        </label>
-        <br><br>
-        <label>选择 CSV 文件：
-            <input type="file" name="file" accept=".csv" required>
-        </label>
-        <br><br>
-        <button type="submit">上传导入</button>
-    </form>
+            <form action="/teacher/score/import" method="post" enctype="multipart/form-data"
+                  th:if="${!#lists.isEmpty(courses) and !#lists.isEmpty(classes)}">
+                <div class="form-grid">
+                    <div class="field">
+                        <label><i class="fa-solid fa-book"></i> 课程</label>
+                        <select name="courseId">
+                            <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.courseName}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label><i class="fa-solid fa-users"></i> 班级</label>
+                        <select name="classId">
+                            <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.className}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label><i class="fa-solid fa-calendar-days"></i> 学期</label>
+                        <select name="termId">
+                            <option th:each="t : ${terms}" th:value="${t.id}" th:text="${t.termName}"></option>
+                        </select>
+                    </div>
+                </div>
 
-    <br>
-    <a href="/teacher/score/select">返回成绩录入</a> |
-    <a href="/home">返回首页</a>
+                <div class="form-actions" style="margin-top:20px;">
+                    <label class="field" style="flex:1 1 320px;">
+                        <span style="font-size:13px;color:#64748b;font-weight:600;">选择 CSV 文件</span>
+                        <input type="file" name="file" accept=".csv" required>
+                    </label>
+                    <button type="submit"><i class="fa-solid fa-upload"></i> 上传并导入</button>
+                </div>
+            </form>
+
+            <p class="form-hint">
+                <i class="fa-solid fa-circle-info"></i>
+                CSV 格式：<code>学号,姓名,平时成绩,期中成绩,期末成绩</code>（第一行表头可保留）。
+                系统按「学号」匹配本班学生，已存在的成绩会被覆盖，最后自动重算总评、及格与排名。
+                文件请存为 UTF-8 编码，否则中文姓名可能乱码。
+            </p>
+        </div>
+
+        <div class="backbar">
+            <div class="left">
+                <a class="back-link" href="/teacher/score/select"><i class="fa-solid fa-arrow-left"></i> 返回成绩录入</a>
+            </div>
         </div>
     </div>
+
+    <div class="footer">班级学生成绩管理系统 · 教师端</div>
 </body>
 </html>

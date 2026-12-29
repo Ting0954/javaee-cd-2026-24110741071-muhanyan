@@ -2,46 +2,112 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>学期管理</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>学期管理 - 班级学生成绩管理系统</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div class="topbar">
-        <span class="brand"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</span>
-        <span><a href="/home">首页</a> <a href="/logout">退出登录</a></span>
+        <a class="brand" href="/home"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</a>
+        <span class="right">
+            <span class="who"><i class="fa-solid fa-user-shield"></i> <span th:text="${session.loginUser.realName}"></span>（管理员）</span>
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出</a>
+        </span>
     </div>
+
     <div class="container">
+        <div class="crumb">
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <span class="sep">/</span>
+            <span class="now">学期管理</span>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <h2><span class="ic"><i class="fa-solid fa-calendar-days"></i></span>学期管理</h2>
+                <p class="sub">维护学年与学期。成绩按「课程 + 班级 + 学期」三者唯一定位，同一门课可以在不同学期重复开课。</p>
+            </div>
+            <div class="actions">
+                <span class="badge badge-info"><i class="fa-solid fa-calendar"></i> 共 <span th:text="${#lists.size(terms)}"></span> 个学期</span>
+            </div>
+        </div>
+
         <div class="card">
-        <h2>学期管理</h2>
+            <h2><i class="fa-solid fa-plus"></i> 新增学期</h2>
+            <form action="/admin/term/add" method="post" class="inline-form">
+                <div class="field">
+                    <label>学期名称</label>
+                    <input name="termName" placeholder="如：2026-2027-1" required>
+                </div>
+                <div class="field sm">
+                    <label>起始学年</label>
+                    <input name="startYear" placeholder="如：2026">
+                </div>
+                <div class="field sm">
+                    <label>学期序号</label>
+                    <input name="semester" type="number" min="1" max="2" placeholder="1 或 2">
+                </div>
+                <button type="submit"><i class="fa-solid fa-plus"></i> 新增学期</button>
+            </form>
+            <p class="form-hint"><i class="fa-solid fa-circle-info"></i> 学期名称必填，建议按「学年-学年-学期序号」命名，例如 2026-2027-1。</p>
+        </div>
 
-    <form action="/admin/term/add" method="post">
-        学期名称：<input name="termName" required placeholder="如 2026-2027-1">
-        起始学年：<input name="startYear" placeholder="如 2026">
-        学期序号：<input name="semester" type="number" placeholder="1或2">
-        <button>新增</button>
-    </form>
+        <div class="card">
+            <h2><i class="fa-solid fa-table-list"></i> 学期列表</h2>
 
-    <table border="1" cellpadding="6" cellspacing="0">
-        <tr><th>ID</th><th>名称 / 起始学年 / 学期</th><th>操作</th></tr>
-        <tr th:each="t : ${terms}">
-            <td th:text="${t.id}"></td>
-            <td>
-                <form action="/admin/term/edit" method="post">
-                    <input type="hidden" name="id" th:value="${t.id}">
-                    <input name="termName" th:value="${t.termName}">
-                    <input name="startYear" th:value="${t.startYear}">
-                    <input name="semester" type="number" th:value="${t.semester}">
-                    <button>保存</button>
-                </form>
-            </td>
-            <td><a th:href="@{/admin/term/delete(id=${t.id})}" onclick="return confirm('确定删除该学期？')">删除</a></td>
-        </tr>
-    </table>
+            <div th:if="${#lists.isEmpty(terms)}" class="empty">
+                <i class="fa-solid fa-calendar-xmark"></i>
+                <div class="t">还没有学期</div>
+                <div>新增一个学期后，教师才能按学期录入与统计成绩。</div>
+            </div>
 
-    <br>
-    <a href="/home">返回首页</a>
+            <div class="table-wrap" th:if="${!#lists.isEmpty(terms)}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="num">ID</th>
+                            <th>学期名称 / 起始学年 / 学期序号</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="t : ${terms}">
+                            <td class="num" th:text="${t.id}"></td>
+                            <td>
+                                <form class="row-form" action="/admin/term/edit" method="post">
+                                    <input type="hidden" name="id" th:value="${t.id}">
+                                    <input class="nm" name="termName" th:value="${t.termName}" required>
+                                    <input class="sm" name="startYear" th:value="${t.startYear}" placeholder="起始学年">
+                                    <input class="sm" name="semester" type="number" min="1" max="2" th:value="${t.semester}" placeholder="学期">
+                                    <button type="submit" class="btn btn-sm btn-ghost"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+                                </form>
+                            </td>
+                            <td>
+                                <a class="btn btn-sm btn-soft-danger"
+                                   th:href="@{/admin/term/delete(id=${t.id})}"
+                                   onclick="return confirm('确定删除该学期？删除后该学期的成绩记录将无法关联。')">
+                                    <i class="fa-regular fa-trash-can"></i> 删除
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="backbar">
+            <div class="left">
+                <a class="back-link" href="/home"><i class="fa-solid fa-arrow-left"></i> 返回首页</a>
+            </div>
+            <div class="right">
+                <a class="btn btn-ghost" href="/admin/class/list"><i class="fa-solid fa-users"></i> 去班级管理</a>
+                <a class="btn btn-ghost" href="/admin/course/list"><i class="fa-solid fa-book-open"></i> 去课程管理</a>
+            </div>
         </div>
     </div>
+
+    <div class="footer">班级学生成绩管理系统 · 管理员端</div>
 </body>
 </html>

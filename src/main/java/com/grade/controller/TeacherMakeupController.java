@@ -56,6 +56,7 @@ public class TeacherMakeupController {
                          @RequestParam Integer studentId,
                          @RequestParam String status) {
         scoreService.updateMakeupStatus(studentId, courseId, termId, status);
-        return "redirect:/teacher/makeup/list?courseId=" + courseId + "&classId=" + classId + "&termId=" + termId;
+        return "redirect:/teacher/makeup/list?courseId=" + courseId
+                + "&classId=" + classId + "&termId=" + termId + "&saved=1";
     }
 }

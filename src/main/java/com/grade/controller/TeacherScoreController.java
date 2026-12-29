@@ -3,8 +3,10 @@ package com.grade.controller;
 import com.grade.dto.ScoreEntryItem;
 import com.grade.entity.ClassInfo;
 import com.grade.entity.Course;
+import com.grade.entity.SysConfig;
 import com.grade.entity.SysUser;
 import com.grade.entity.Term;
+import com.grade.mapper.SysConfigMapper;
 import com.grade.service.ScoreService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -31,9 +33,21 @@ import java.util.Map;
 public class TeacherScoreController {
 
     private final ScoreService scoreService;
+    private final SysConfigMapper sysConfigMapper;
 
-    public TeacherScoreController(ScoreService scoreService) {
+    public TeacherScoreController(ScoreService scoreService, SysConfigMapper sysConfigMapper) {
         this.scoreService = scoreService;
+        this.sysConfigMapper = sysConfigMapper;
+    }
+
+    private double cfg(String key, double def) {
+        SysConfig c = sysConfigMapper.selectByKey(key);
+        if (c == null || c.getConfigValue() == null) return def;
+        try {
+            return Double.parseDouble(c.getConfigValue());
+        } catch (Exception e) {
+            return def;
+        }
     }
 
     /** 选择课程/班级/学期 */
@@ -59,6 +73,11 @@ public class TeacherScoreController {
         model.addAttribute("courseId", courseId);
         model.addAttribute("classId", classId);
         model.addAttribute("termId", termId);
+        // 传给页面用于「总评实时预览」的权重与及格线
+        model.addAttribute("usualWeight", cfg("usual_weight", 0.3));
+        model.addAttribute("midWeight", cfg("mid_weight", 0.3));
+        model.addAttribute("finalWeight", cfg("final_weight", 0.4));
+        model.addAttribute("passLine", cfg("pass_line", 60));
         return "teacher/scoreList";
     }
 
@@ -72,7 +91,8 @@ public class TeacherScoreController {
         if (studentId != null) {
             scoreService.saveScores(classId, courseId, termId, studentId, params);
         }
-        return "redirect:/teacher/score/list?courseId=" + courseId + "&classId=" + classId + "&termId=" + termId;
+        return "redirect:/teacher/score/list?courseId=" + courseId
+                + "&classId=" + classId + "&termId=" + termId + "&saved=1";
     }
 
     /** 导出成绩 CSV（用 Excel 打开即可） */

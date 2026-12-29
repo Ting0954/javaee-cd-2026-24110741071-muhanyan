@@ -1,5 +1,6 @@
 package com.grade.controller;
 
+import com.grade.entity.SysConfig;
 import com.grade.service.AdminBaseService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -7,6 +8,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * 管理员端：班级/课程/学期基础数据维护
@@ -107,5 +112,35 @@ public class AdminBaseDataController {
     public String termDelete(@RequestParam Integer id) {
         service.deleteTerm(id);
         return "redirect:/admin/term/list";
+    }
+
+    // ---------- 成绩参数（权重折算 / 及格线） ----------
+    @GetMapping("/param/list")
+    public String paramList(Model model) {
+        Map<String, String> cfg = new LinkedHashMap<>();
+        for (SysConfig c : service.listParams()) {
+            cfg.put(c.getConfigKey(), c.getConfigValue());
+        }
+        model.addAttribute("params", service.listParams());
+        model.addAttribute("usualWeight", cfg.containsKey("usual_weight") ? cfg.get("usual_weight") : "0.3");
+        model.addAttribute("midWeight", cfg.containsKey("mid_weight") ? cfg.get("mid_weight") : "0.3");
+        model.addAttribute("finalWeight", cfg.containsKey("final_weight") ? cfg.get("final_weight") : "0.4");
+        model.addAttribute("passLine", cfg.containsKey("pass_line") ? cfg.get("pass_line") : "60");
+        return "admin/paramList";
+    }
+
+    @PostMapping("/param/save")
+    public String paramSave(@RequestParam double usualWeight,
+                            @RequestParam double midWeight,
+                            @RequestParam double finalWeight,
+                            @RequestParam double passLine,
+                            RedirectAttributes ra) {
+        String err = service.saveParams(usualWeight, midWeight, finalWeight, passLine);
+        if (err != null) {
+            ra.addFlashAttribute("msgErr", err);
+        } else {
+            ra.addFlashAttribute("msgOk", "参数已保存，并按新规则重算了全部已有成绩的总评、及格与排名");
+        }
+        return "redirect:/admin/param/list";
     }
 }

@@ -1,6 +1,9 @@
 package com.grade.controller;
 
+import com.grade.entity.Student;
 import com.grade.entity.SysUser;
+import com.grade.mapper.StudentMapper;
+import com.grade.service.OverviewService;
 import com.grade.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,9 +20,14 @@ import javax.servlet.http.HttpSession;
 public class LoginController {
 
     private final UserService userService;
+    private final OverviewService overviewService;
+    private final StudentMapper studentMapper;
 
-    public LoginController(UserService userService) {
+    public LoginController(UserService userService, OverviewService overviewService,
+                           StudentMapper studentMapper) {
         this.userService = userService;
+        this.overviewService = overviewService;
+        this.studentMapper = studentMapper;
     }
 
     @GetMapping("/login")
@@ -47,13 +55,24 @@ public class LoginController {
         return "redirect:/login";
     }
 
+    /** 按角色进入对应首页，并准备首页概览数据 */
     @GetMapping("/home")
-    public String home(HttpSession session) {
+    public String home(HttpSession session, Model model) {
         SysUser user = (SysUser) session.getAttribute("loginUser");
         if (user == null) {
             return "redirect:/login";
         }
-        // 按角色进入对应首页：home/admin、home/teacher、home/student
-        return "home/" + user.getRole();
+        String role = user.getRole();
+        if ("teacher".equals(role)) {
+            model.addAttribute("ov", overviewService.teacherOverview(user.getId()));
+        } else if ("admin".equals(role)) {
+            model.addAttribute("ov", overviewService.adminOverview());
+        } else if ("student".equals(role)) {
+            Student st = studentMapper.selectByUserId(user.getId());
+            if (st != null) {
+                model.addAttribute("ov", overviewService.studentOverview(st.getId()));
+            }
+        }
+        return "home/" + role;
     }
 }

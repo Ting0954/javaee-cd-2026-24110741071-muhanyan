@@ -2,55 +2,173 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>成绩录入 - 学生名单</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>成绩录入 - 学生名单 - 班级学生成绩管理系统</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div class="topbar">
-        <span class="brand"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</span>
-        <span><a href="/home">首页</a> <a href="/logout">退出登录</a></span>
+        <a class="brand" href="/home"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</a>
+        <span class="right">
+            <span class="who"><i class="fa-solid fa-user"></i> <span th:text="${session.loginUser.realName}"></span>（教师）</span>
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出</a>
+        </span>
     </div>
 
     <div class="container">
-        <div class="card">
-            <h2>录入成绩</h2>
+        <div class="crumb">
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <span class="sep">/</span>
+            <a href="/teacher/score/select">成绩录入</a>
+            <span class="sep">/</span>
+            <span class="now">学生名单</span>
+        </div>
 
-            <form action="/teacher/score/save" method="post">
+        <div class="page-head">
+            <div>
+                <h2><span class="ic"><i class="fa-solid fa-pen-to-square"></i></span>录入学生成绩</h2>
+                <p class="sub">
+                    共 <b th:text="${#lists.size(items)}"></b> 名学生；总评按
+                    <b th:text="${usualWeight}"></b> / <b th:text="${midWeight}"></b> / <b th:text="${finalWeight}"></b>
+                    的权重实时预览，及格线 <b th:text="${passLine}"></b> 分。
+                </p>
+            </div>
+            <div class="actions">
+                <a class="btn btn-ghost"
+                   th:href="@{/teacher/score/export(courseId=${courseId}, classId=${classId}, termId=${termId})}">
+                    <i class="fa-solid fa-file-export"></i> 导出成绩 CSV
+                </a>
+                <a class="btn btn-ghost" href="/teacher/score/importSelect"><i class="fa-solid fa-file-import"></i> 批量导入</a>
+            </div>
+        </div>
+
+        <p th:if="${param.saved}" class="msg msg-ok">
+            <i class="fa-solid fa-circle-check"></i> 成绩已保存，系统已按权重重新计算总评、及格状态与班级排名。
+        </p>
+
+        <div class="card">
+            <h2><i class="fa-solid fa-table-list"></i> 学生成绩表</h2>
+
+            <div th:if="${#lists.isEmpty(items)}" class="empty">
+                <i class="fa-solid fa-user-slash"></i>
+                <div class="t">该班级还没有学生</div>
+                <div>请联系管理员为该班级添加学生后再录入成绩。</div>
+            </div>
+
+            <form action="/teacher/score/save" method="post" th:if="${!#lists.isEmpty(items)}" id="scoreForm">
                 <input type="hidden" name="courseId" th:value="${courseId}">
                 <input type="hidden" name="classId" th:value="${classId}">
                 <input type="hidden" name="termId" th:value="${termId}">
 
-                <table>
-                    <tr>
-                        <th>学号</th>
-                        <th>姓名</th>
-                        <th>平时成绩</th>
-                        <th>期中成绩</th>
-                        <th>期末成绩</th>
-                    </tr>
-                    <tr th:each="it : ${items}">
-                        <input type="hidden" name="studentId" th:value="${it.studentId}">
-                        <td th:text="${it.studentNo}"></td>
-                        <td th:text="${it.name}"></td>
-                        <td><input type="number" step="0.1" min="0" max="100"
-                                   th:name="'usual_' + ${it.studentId}" th:value="${it.usualScore}"></td>
-                        <td><input type="number" step="0.1" min="0" max="100"
-                                   th:name="'mid_' + ${it.studentId}" th:value="${it.midScore}"></td>
-                        <td><input type="number" step="0.1" min="0" max="100"
-                                   th:name="'final_' + ${it.studentId}" th:value="${it.finalScore}"></td>
-                    </tr>
-                </table>
+                <div class="table-wrap">
+                    <table id="entryTable">
+                        <thead>
+                            <tr>
+                                <th>学号</th>
+                                <th>姓名</th>
+                                <th class="num">平时成绩</th>
+                                <th class="num">期中成绩</th>
+                                <th class="num">期末成绩</th>
+                                <th class="num">总评预览</th>
+                                <th>及格预览</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="it : ${items}">
+                                <td>
+                                    <input type="hidden" name="studentId" th:value="${it.studentId}">
+                                    <span th:text="${it.studentNo}"></span>
+                                </td>
+                                <td th:text="${it.name}"></td>
+                                <td class="num">
+                                    <input type="number" step="0.1" min="0" max="100" class="cell-input"
+                                           data-role="usual"
+                                           th:name="'usual_' + ${it.studentId}" th:value="${it.usualScore}">
+                                </td>
+                                <td class="num">
+                                    <input type="number" step="0.1" min="0" max="100" class="cell-input"
+                                           data-role="mid"
+                                           th:name="'mid_' + ${it.studentId}" th:value="${it.midScore}">
+                                </td>
+                                <td class="num">
+                                    <input type="number" step="0.1" min="0" max="100" class="cell-input"
+                                           data-role="final"
+                                           th:name="'final_' + ${it.studentId}" th:value="${it.finalScore}">
+                                </td>
+                                <td class="num"><b class="pv-total muted">—</b></td>
+                                <td><span class="pv-pass badge badge-gray">未填</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
 
-                <br>
-                <button type="submit">保存成绩</button>
+                <div class="form-actions">
+                    <button type="submit"><i class="fa-solid fa-floppy-disk"></i> 保存成绩</button>
+                    <a class="btn btn-gray" href="/teacher/score/select"><i class="fa-solid fa-rotate-left"></i> 重新选择课程班级</a>
+                    <span class="muted" style="font-size:12.5px;">留空的成绩不会被计算为 0 分，只表示该项尚未录入。</span>
+                </div>
             </form>
+        </div>
 
-            <br>
-            <a href="/teacher/score/select">返回重新选择</a> |
-            <a class="btn" th:href="@{/teacher/score/export(courseId=${courseId}, classId=${classId}, termId=${termId})}">导出成绩表(Excel)</a> |
-            <a href="/teacher/score/importSelect">批量导入</a>
+        <div class="backbar">
+            <div class="left">
+                <a class="back-link" href="/teacher/score/select"><i class="fa-solid fa-arrow-left"></i> 返回重新选择</a>
+            </div>
+            <div class="right">
+                <a class="btn btn-ghost" href="/teacher/stats/select"><i class="fa-solid fa-chart-pie"></i> 去看这次成绩的统计</a>
+            </div>
         </div>
     </div>
+
+    <div class="footer">班级学生成绩管理系统 · 教师端</div>
+
+    <script th:inline="javascript">
+        var WU = /*[[${usualWeight}]]*/ 0.3;
+        var WM = /*[[${midWeight}]]*/ 0.3;
+        var WF = /*[[${finalWeight}]]*/ 0.4;
+        var PASS = /*[[${passLine}]]*/ 60;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var rows = document.querySelectorAll('#entryTable tbody tr');
+            rows.forEach(function (tr) {
+                var u = tr.querySelector('[data-role="usual"]');
+                var m = tr.querySelector('[data-role="mid"]');
+                var f = tr.querySelector('[data-role="final"]');
+                var out = tr.querySelector('.pv-total');
+                var passOut = tr.querySelector('.pv-pass');
+
+                function calc() {
+                    var uv = u.value.trim();
+                    var mv = m.value.trim();
+                    var fv = f.value.trim();
+                    if (uv === '' && mv === '' && fv === '') {
+                        out.textContent = '—';
+                        out.classList.add('muted');
+                        passOut.className = 'pv-pass badge badge-gray';
+                        passOut.textContent = '未填';
+                        return;
+                    }
+                    var total = (parseFloat(uv) || 0) * WU + (parseFloat(mv) || 0) * WM + (parseFloat(fv) || 0) * WF;
+                    total = Math.round(total * 10) / 10;
+                    out.textContent = total.toFixed(1);
+                    out.classList.remove('muted');
+                    out.style.color = total >= PASS ? '#16a34a' : '#dc2626';
+                    if (total >= PASS) {
+                        passOut.className = 'pv-pass badge badge-ok';
+                        passOut.textContent = '及格';
+                    } else {
+                        passOut.className = 'pv-pass badge badge-err';
+                        passOut.textContent = '不及格';
+                    }
+                }
+                [u, m, f].forEach(function (el) {
+                    el.addEventListener('input', calc);
+                });
+                calc();
+            });
+        });
+    </script>
 </body>
 </html>

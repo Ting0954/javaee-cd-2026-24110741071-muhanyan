@@ -2,16 +2,17 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>教师首页 - 班级学生成绩管理系统</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div class="topbar">
-        <span class="brand"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</span>
+        <a class="brand" href="/home"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</a>
         <span class="right">
             <span class="who"><i class="fa-solid fa-user"></i> <span th:text="${session.loginUser.realName}"></span>（教师）</span>
-            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <a href="/home" class="active"><i class="fa-solid fa-house"></i> 首页</a>
             <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出</a>
         </span>
     </div>
@@ -20,26 +21,104 @@
         <div class="hero">
             <div>
                 <h1>你好，<span th:text="${session.loginUser.realName}"></span> 老师</h1>
-                <p>欢迎回到班级学生成绩管理系统，请选择下方功能开始工作。</p>
+                <p>欢迎回到班级学生成绩管理系统，下面是你的教学概况，可据此决定先处理哪件事。</p>
+                <div class="hero-tags">
+                    <span th:if="${#lists.isEmpty(ov.courseNames)}"><i class="fa-solid fa-book"></i> 暂未分配课程</span>
+                    <span th:each="n : ${ov.courseNames}"><i class="fa-solid fa-book"></i> <span th:text="${n}"></span></span>
+                    <span th:if="${ov.lastUpdate}"><i class="fa-solid fa-clock"></i> 最近录入 <span th:text="${ov.lastUpdate}"></span></span>
+                </div>
             </div>
             <div class="big-emoji"><i class="fa-solid fa-chalkboard-user"></i></div>
         </div>
 
+        <div class="tiles">
+            <div class="tile">
+                <span class="ti"><i class="fa-solid fa-book-open"></i></span>
+                <div>
+                    <div class="tv"><span th:text="${ov.courseCount}"></span><span class="unit">门</span></div>
+                    <div class="tk">任教课程</div>
+                </div>
+            </div>
+            <div class="tile ti-violet">
+                <span class="ti"><i class="fa-solid fa-users-rectangle"></i></span>
+                <div>
+                    <div class="tv"><span th:text="${ov.classCount}"></span><span class="unit">个</span></div>
+                    <div class="tk">任教班级</div>
+                </div>
+            </div>
+            <div class="tile ti-green">
+                <span class="ti"><i class="fa-solid fa-user-graduate"></i></span>
+                <div>
+                    <div class="tv"><span th:text="${ov.studentCount}"></span><span class="unit">人</span></div>
+                    <div class="tk">覆盖学生</div>
+                </div>
+            </div>
+            <div class="tile ti-red">
+                <span class="ti"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                <div>
+                    <div class="tv"><span th:text="${ov.failCount}"></span><span class="unit">人</span></div>
+                    <div class="tk">总评不及格</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><i class="fa-solid fa-bell"></i> 需要关注的学生</h2>
+            <p class="desc">自动汇总你任教范围内「总评不及格」以及「总评在及格线以上 5 分以内」的学生，先处理不及格的。</p>
+
+            <div th:if="${#lists.isEmpty(ov.focusList)}" class="empty">
+                <i class="fa-solid fa-circle-check"></i>
+                <div class="t">暂无需要关注的学生</div>
+                <div>当前任教范围内没有不及格或临界成绩，继续保持。</div>
+            </div>
+
+            <div class="table-wrap" th:if="${!#lists.isEmpty(ov.focusList)}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>姓名</th>
+                            <th>学号</th>
+                            <th>课程</th>
+                            <th>班级</th>
+                            <th class="num">总评</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="f : ${ov.focusList}">
+                            <td th:text="${f.name}"></td>
+                            <td class="muted" th:text="${f.studentNo}"></td>
+                            <td th:text="${f.courseName}"></td>
+                            <td th:text="${f.className}"></td>
+                            <td class="num"><b th:text="${f.totalScore}"></b></td>
+                            <td>
+                                <span th:if="${f.level == '不及格'}" class="badge badge-err"><i class="fa-solid fa-circle-xmark"></i> 不及格</span>
+                                <span th:if="${f.level == '临界'}" class="badge badge-warn"><i class="fa-solid fa-circle-exclamation"></i> 临界</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="page-head">
+            <h2><span class="ic"><i class="fa-solid fa-layer-group"></i></span>功能入口</h2>
+        </div>
         <div class="menu">
             <a href="/teacher/score/select">
                 <span class="ic"><i class="fa-solid fa-pen-to-square"></i></span>
                 <span><div class="t">录入 / 修改成绩</div><div class="s">按课程、班级、学期录入学生成绩</div></span>
             </a>
             <a href="/teacher/stats/select">
-                <span class="ic"><i class="fa-solid fa-chart-pie"></i></span>
+                <span class="ic violet"><i class="fa-solid fa-chart-pie"></i></span>
                 <span><div class="t">成绩统计</div><div class="s">平均分、及格率、分布图</div></span>
             </a>
             <a href="/teacher/makeup/select">
-                <span class="ic"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                <span class="ic red"><i class="fa-solid fa-triangle-exclamation"></i></span>
                 <span><div class="t">成绩预警 / 补考管理</div><div class="s">标记不及格学生及补考状态</div></span>
             </a>
             <a href="/teacher/score/importSelect">
-                <span class="ic"><i class="fa-solid fa-file-import"></i></span>
+                <span class="ic green"><i class="fa-solid fa-file-import"></i></span>
                 <span><div class="t">Excel 批量导入</div><div class="s">从 CSV 文件批量导入成绩</div></span>
             </a>
         </div>

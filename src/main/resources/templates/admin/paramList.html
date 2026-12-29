@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>成绩参数配置 - 班级学生成绩管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="topbar">
+        <a class="brand" href="/home"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</a>
+        <span class="right">
+            <span class="who"><i class="fa-solid fa-user-shield"></i> <span th:text="${session.loginUser.realName}"></span>（管理员）</span>
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出</a>
+        </span>
+    </div>
+
+    <div class="container">
+        <div class="crumb">
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <span class="sep">/</span>
+            <span class="now">成绩参数配置</span>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <h2><span class="ic"><i class="fa-solid fa-sliders"></i></span>成绩参数配置</h2>
+                <p class="sub">总评成绩 = 平时 × 平时权重 + 期中 × 期中权重 + 期末 × 期末权重。修改后系统会按新规则重算全部已有成绩。</p>
+            </div>
+        </div>
+
+        <p th:if="${msgOk}" class="msg msg-ok"><i class="fa-solid fa-circle-check"></i> <span th:text="${msgOk}"></span></p>
+        <p th:if="${msgErr}" class="msg msg-err"><i class="fa-solid fa-circle-exclamation"></i> <span th:text="${msgErr}"></span></p>
+
+        <div class="card">
+            <h2><i class="fa-solid fa-percent"></i> 权重与及格线</h2>
+
+            <form action="/admin/param/save" method="post" id="paramForm">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>平时成绩权重</label>
+                        <input type="number" name="usualWeight" id="usualWeight" step="0.05" min="0" max="1"
+                               th:value="${usualWeight}" required>
+                    </div>
+                    <div class="field">
+                        <label>期中成绩权重</label>
+                        <input type="number" name="midWeight" id="midWeight" step="0.05" min="0" max="1"
+                               th:value="${midWeight}" required>
+                    </div>
+                    <div class="field">
+                        <label>期末成绩权重</label>
+                        <input type="number" name="finalWeight" id="finalWeight" step="0.05" min="0" max="1"
+                               th:value="${finalWeight}" required>
+                    </div>
+                    <div class="field">
+                        <label>及格分数线</label>
+                        <input type="number" name="passLine" id="passLine" step="1" min="0" max="100"
+                               th:value="${passLine}" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <span id="sumTag" class="badge badge-info"><i class="fa-solid fa-calculator"></i> 权重之和：<span id="sumVal"></span></span>
+                    <span class="muted" style="font-size:12.5px;">三项权重之和必须等于 1</span>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit"><i class="fa-solid fa-floppy-disk"></i> 保存并重算成绩</button>
+                    <a class="btn btn-gray" href="/home"><i class="fa-solid fa-rotate-left"></i> 放弃修改</a>
+                </div>
+            </form>
+
+            <p class="form-hint">
+                <i class="fa-solid fa-circle-info"></i>
+                保存后会对所有已录入成绩的记录重新计算总评、是否及格与班级排名，教师端的统计与预警数据会同步变化。
+                演示用的默认值为：平时 0.3 / 期中 0.3 / 期末 0.4，及格线 60。
+            </p>
+        </div>
+
+        <div class="card">
+            <h2><i class="fa-solid fa-database"></i> 参数表当前内容（parameter 表）</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="num">ID</th>
+                            <th>参数键</th>
+                            <th>参数值</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${params}">
+                            <td class="num" th:text="${p.id}"></td>
+                            <td><code th:text="${p.configKey}"></code></td>
+                            <td><b th:text="${p.configValue}"></b></td>
+                            <td class="muted" th:text="${p.remark}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="form-hint">
+                <i class="fa-solid fa-circle-info"></i>
+                参数以键值对形式存放在 parameter 表，方便日后新增参数（例如预警线）而不用改表结构。
+            </p>
+        </div>
+
+        <div class="backbar">
+            <div class="left">
+                <a class="back-link" href="/home"><i class="fa-solid fa-arrow-left"></i> 返回首页</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">班级学生成绩管理系统 · 管理员端</div>
+
+    <script>
+        (function () {
+            var u = document.getElementById('usualWeight');
+            var m = document.getElementById('midWeight');
+            var f = document.getElementById('finalWeight');
+            var tag = document.getElementById('sumTag');
+            var val = document.getElementById('sumVal');
+
+            function refresh() {
+                var s = (parseFloat(u.value) || 0) + (parseFloat(m.value) || 0) + (parseFloat(f.value) || 0);
+                s = Math.round(s * 100) / 100;
+                val.textContent = s;
+                if (Math.abs(s - 1) < 0.001) {
+                    tag.className = 'badge badge-ok';
+                    tag.innerHTML = '<i class="fa-solid fa-circle-check"></i> 权重之和：' + s;
+                } else {
+                    tag.className = 'badge badge-err';
+                    tag.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> 权重之和：' + s + '（应为 1）';
+                }
+            }
+            [u, m, f].forEach(function (el) {
+                el.addEventListener('input', refresh);
+                el.addEventListener('change', refresh);
+            });
+            refresh();
+        })();
+    </script>
+</body>
+</html>

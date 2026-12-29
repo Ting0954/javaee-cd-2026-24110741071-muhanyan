@@ -2,46 +2,112 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>班级管理</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>班级管理 - 班级学生成绩管理系统</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div class="topbar">
-        <span class="brand"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</span>
-        <span><a href="/home">首页</a> <a href="/logout">退出登录</a></span>
+        <a class="brand" href="/home"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</a>
+        <span class="right">
+            <span class="who"><i class="fa-solid fa-user-shield"></i> <span th:text="${session.loginUser.realName}"></span>（管理员）</span>
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出</a>
+        </span>
     </div>
+
     <div class="container">
+        <div class="crumb">
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <span class="sep">/</span>
+            <span class="now">班级管理</span>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <h2><span class="ic"><i class="fa-solid fa-users"></i></span>班级管理</h2>
+                <p class="sub">维护班级名称、年级与专业。班级是学生归属、教师任课与成绩统计的基础。</p>
+            </div>
+            <div class="actions">
+                <span class="badge badge-info"><i class="fa-solid fa-users"></i> 共 <span th:text="${#lists.size(classes)}"></span> 个班级</span>
+            </div>
+        </div>
+
         <div class="card">
-        <h2>班级管理</h2>
+            <h2><i class="fa-solid fa-plus"></i> 新增班级</h2>
+            <form action="/admin/class/add" method="post" class="inline-form">
+                <div class="field">
+                    <label>班级名称</label>
+                    <input name="className" placeholder="如：软件工程2班" required>
+                </div>
+                <div class="field sm">
+                    <label>年级</label>
+                    <input name="grade" placeholder="如：2024级">
+                </div>
+                <div class="field">
+                    <label>专业</label>
+                    <input name="major" placeholder="如：软件工程">
+                </div>
+                <button type="submit"><i class="fa-solid fa-plus"></i> 新增班级</button>
+            </form>
+            <p class="form-hint"><i class="fa-solid fa-circle-info"></i> 班级名称必填；年级与专业可留空。修改下方表格里的内容后点「保存」即可生效。</p>
+        </div>
 
-    <form action="/admin/class/add" method="post">
-        班级名称：<input name="className" required>
-        年级：<input name="grade">
-        专业：<input name="major">
-        <button>新增</button>
-    </form>
+        <div class="card">
+            <h2><i class="fa-solid fa-table-list"></i> 班级列表</h2>
 
-    <table border="1" cellpadding="6" cellspacing="0">
-        <tr><th>ID</th><th>名称 / 年级 / 专业</th><th>操作</th></tr>
-        <tr th:each="c : ${classes}">
-            <td th:text="${c.id}"></td>
-            <td>
-                <form action="/admin/class/edit" method="post">
-                    <input type="hidden" name="id" th:value="${c.id}">
-                    <input name="className" th:value="${c.className}">
-                    <input name="grade" th:value="${c.grade}">
-                    <input name="major" th:value="${c.major}">
-                    <button>保存</button>
-                </form>
-            </td>
-            <td><a th:href="@{/admin/class/delete(id=${c.id})}" onclick="return confirm('确定删除该班级？')">删除</a></td>
-        </tr>
-    </table>
+            <div th:if="${#lists.isEmpty(classes)}" class="empty">
+                <i class="fa-solid fa-users-slash"></i>
+                <div class="t">还没有班级</div>
+                <div>先用上面的表单新增一个班级，之后才能录入该班学生的成绩。</div>
+            </div>
 
-    <br>
-    <a href="/home">返回首页</a>
+            <div class="table-wrap" th:if="${!#lists.isEmpty(classes)}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="num">ID</th>
+                            <th>班级名称 / 年级 / 专业</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${classes}">
+                            <td class="num" th:text="${c.id}"></td>
+                            <td>
+                                <form class="row-form" action="/admin/class/edit" method="post">
+                                    <input type="hidden" name="id" th:value="${c.id}">
+                                    <input class="nm" name="className" th:value="${c.className}" required>
+                                    <input class="sm" name="grade" th:value="${c.grade}" placeholder="年级">
+                                    <input class="nm" name="major" th:value="${c.major}" placeholder="专业">
+                                    <button type="submit" class="btn btn-sm btn-ghost"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+                                </form>
+                            </td>
+                            <td>
+                                <a class="btn btn-sm btn-soft-danger"
+                                   th:href="@{/admin/class/delete(id=${c.id})}"
+                                   onclick="return confirm('确定删除该班级？删除后该班学生与成绩记录将无法关联。')">
+                                    <i class="fa-regular fa-trash-can"></i> 删除
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="backbar">
+            <div class="left">
+                <a class="back-link" href="/home"><i class="fa-solid fa-arrow-left"></i> 返回首页</a>
+            </div>
+            <div class="right">
+                <a class="btn btn-ghost" href="/admin/course/list"><i class="fa-solid fa-book-open"></i> 去课程管理</a>
+                <a class="btn btn-ghost" href="/admin/term/list"><i class="fa-solid fa-calendar-days"></i> 去学期管理</a>
+            </div>
         </div>
     </div>
+
+    <div class="footer">班级学生成绩管理系统 · 管理员端</div>
 </body>
 </html>

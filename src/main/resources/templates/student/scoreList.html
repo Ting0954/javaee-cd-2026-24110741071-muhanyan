@@ -2,64 +2,183 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>我的成绩</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>我的成绩 - 班级学生成绩管理系统</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
 </head>
 <body>
     <div class="topbar">
-        <span class="brand"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</span>
+        <a class="brand" href="/home"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</a>
         <span class="right">
-            <span class="who"><i class="fa-solid fa-user"></i> <span th:text="${session.loginUser.realName}"></span></span>
+            <span class="who"><i class="fa-solid fa-user"></i> <span th:text="${session.loginUser.realName}"></span>（学生）</span>
             <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
             <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出</a>
         </span>
     </div>
 
     <div class="container">
+        <div class="crumb">
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <span class="sep">/</span>
+            <span class="now">我的成绩</span>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <h2><span class="ic"><i class="fa-solid fa-magnifying-glass-chart"></i></span>我的成绩</h2>
+                <p class="sub">总评 = 平时 × 30% + 期中 × 30% + 期末 × 40%（权重以管理员配置为准），排名为班级内按总评高低排序。</p>
+            </div>
+            <div class="actions" th:if="${!#lists.isEmpty(items)}">
+                <button type="button" class="btn btn-ghost" onclick="window.print()"><i class="fa-solid fa-print"></i> 打印成绩单</button>
+            </div>
+        </div>
+
+        <p th:if="${msg}" class="msg msg-err"><i class="fa-solid fa-circle-exclamation"></i> <span th:text="${msg}"></span></p>
+
+        <div class="tiles" th:if="${ov != null and !#lists.isEmpty(items)}">
+            <div class="tile">
+                <span class="ti"><i class="fa-solid fa-chart-line"></i></span>
+                <div>
+                    <div class="tv"><span th:text="${ov.avg != null ? ov.avg : '—'}"></span></div>
+                    <div class="tk">平均总评</div>
+                </div>
+            </div>
+            <div class="tile ti-green">
+                <span class="ti"><i class="fa-solid fa-arrow-up"></i></span>
+                <div>
+                    <div class="tv"><span th:text="${ov.max != null ? ov.max : '—'}"></span></div>
+                    <div class="tk">最高总评</div>
+                </div>
+            </div>
+            <div class="tile ti-amber">
+                <span class="ti"><i class="fa-solid fa-arrow-down"></i></span>
+                <div>
+                    <div class="tv"><span th:text="${ov.min != null ? ov.min : '—'}"></span></div>
+                    <div class="tk">最低总评</div>
+                </div>
+            </div>
+            <div class="tile" th:classappend="${ov.failCount > 0 ? 'ti-red' : 'ti-green'}">
+                <span class="ti"><i class="fa-solid fa-circle-check"></i></span>
+                <div>
+                    <div class="tv"><span th:text="${ov.passCount}"></span><span class="unit">/ <span th:text="${ov.gradedCount}"></span></span></div>
+                    <div class="tk">及格 / 已出分课程</div>
+                </div>
+            </div>
+        </div>
+
         <div class="card">
-            <h2><i class="fa-solid fa-magnifying-glass-chart"></i> 我的成绩</h2>
-            <p class="desc">各科成绩按总评排名，总评由平时30% + 期中30% + 期末40% 计算。</p>
+            <h2><i class="fa-solid fa-table-list"></i> 各科成绩明细</h2>
 
-            <p th:if="${msg}" class="msg msg-err" th:text="${msg}"></p>
+            <div th:if="${#lists.isEmpty(items)}" class="empty">
+                <i class="fa-solid fa-inbox"></i>
+                <div class="t">暂无成绩记录</div>
+                <div>教师录入成绩后，这里会显示你的各科分数、总评与班级排名。</div>
+            </div>
 
-            <div class="table-wrap">
-                <table th:if="${#lists.isEmpty(items) == false}">
+            <div class="table-wrap" th:if="${!#lists.isEmpty(items)}">
+                <table id="scoreTable">
                     <thead>
                         <tr>
                             <th>课程</th>
                             <th>学期</th>
-                            <th>平时成绩</th>
-                            <th>期中成绩</th>
-                            <th>期末成绩</th>
-                            <th>总评成绩</th>
-                            <th>班级排名</th>
+                            <th class="num">平时</th>
+                            <th class="num">期中</th>
+                            <th class="num">期末</th>
+                            <th class="num">总评</th>
+                            <th class="num">班级排名</th>
                             <th>是否及格</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="it : ${items}">
+                        <tr th:each="it : ${items}"
+                            th:attr="data-course=${it.courseName},data-total=${it.totalScore},data-pass=${it.isPass}">
                             <td th:text="${it.courseName}"></td>
-                            <td th:text="${it.termName}"></td>
-                            <td th:text="${it.usualScore}"></td>
-                            <td th:text="${it.midScore}"></td>
-                            <td th:text="${it.finalScore}"></td>
-                            <td><b th:text="${it.totalScore}"></b></td>
-                            <td th:text="${it.rankInClass}"></td>
+                            <td class="muted" th:text="${it.termName}"></td>
+                            <td class="num" th:text="${it.usualScore}"></td>
+                            <td class="num" th:text="${it.midScore}"></td>
+                            <td class="num" th:text="${it.finalScore}"></td>
+                            <td class="num"><b th:text="${it.totalScore}"></b></td>
+                            <td class="num" th:text="${it.rankInClass}"></td>
                             <td>
                                 <span th:if="${it.isPass != null and it.isPass == 1}" class="badge badge-ok"><i class="fa-solid fa-circle-check"></i> 及格</span>
                                 <span th:if="${it.isPass != null and it.isPass == 0}" class="badge badge-err"><i class="fa-solid fa-circle-xmark"></i> 不及格</span>
-                                <span th:if="${it.isPass == null}" class="muted">-</span>
+                                <span th:if="${it.isPass == null}" class="badge badge-gray">未出分</span>
                             </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
+        </div>
 
-            <p th:if="${#lists.isEmpty(items)}" class="muted"><i class="fa-solid fa-inbox"></i> 暂无成绩记录。</p>
+        <div class="card" id="chartCard" style="display:none;" th:attr="data-passline=${ov != null ? ov.passLine : null}">
+            <h2><i class="fa-solid fa-chart-column"></i> 各科总评对比</h2>
+            <p class="desc">柱子为各科总评成绩，红色表示该科不及格，虚线为及格线。</p>
+            <div id="scoreChart" style="height:340px;"></div>
         </div>
     </div>
 
     <div class="footer">班级学生成绩管理系统 · 学生端</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var rows = document.querySelectorAll('#scoreTable tbody tr');
+            var names = [], totals = [], colors = [];
+            rows.forEach(function (tr) {
+                var t = parseFloat(tr.getAttribute('data-total'));
+                if (isNaN(t)) return;
+                names.push(tr.getAttribute('data-course') || '');
+                totals.push(t);
+                colors.push(tr.getAttribute('data-pass') === '0' ? '#ef4444' : '#3b82f6');
+            });
+            if (!names.length) return;
+
+            var card = document.getElementById('chartCard');
+            card.style.display = 'block';
+
+            if (typeof echarts === 'undefined') {
+                card.querySelector('#scoreChart').innerHTML =
+                    '<div class="empty"><i class="fa-solid fa-plug-circle-xmark"></i>' +
+                    '<div class="t">图表脚本未能加载</div>' +
+                    '<div>网络无法访问 CDN 时会出现这种情况，上面的成绩表数据不受影响。</div></div>';
+                return;
+            }
+
+            var passLine = parseFloat(document.getElementById('chartCard').getAttribute('data-passline')) || 60;
+            var chart = echarts.init(document.getElementById('scoreChart'));
+            chart.setOption({
+                tooltip: { trigger: 'axis' },
+                grid: { left: 40, right: 24, top: 40, bottom: 40 },
+                xAxis: {
+                    type: 'category',
+                    data: names,
+                    axisLabel: { interval: 0, color: '#475569' }
+                },
+                yAxis: {
+                    type: 'value',
+                    min: 0,
+                    max: 100,
+                    splitLine: { lineStyle: { color: '#eef2f7' } }
+                },
+                series: [{
+                    type: 'bar',
+                    barMaxWidth: 46,
+                    data: totals.map(function (v, i) {
+                        return { value: v, itemStyle: { color: colors[i], borderRadius: [6, 6, 0, 0] } };
+                    }),
+                    label: { show: true, position: 'top', color: '#334155', fontWeight: 600 },
+                    markLine: {
+                        silent: true,
+                        symbol: 'none',
+                        lineStyle: { color: '#f59e0b', type: 'dashed' },
+                        label: { formatter: '及格线', color: '#d97706', position: 'insideEndTop' },
+                        data: [{ yAxis: passLine }]
+                    }
+                }]
+            });
+            window.addEventListener('resize', function () { chart.resize(); });
+        });
+    </script>
 </body>
 </html>

@@ -3,6 +3,7 @@ package com.grade.controller;
 import com.grade.entity.Student;
 import com.grade.entity.SysUser;
 import com.grade.mapper.StudentMapper;
+import com.grade.service.OverviewService;
 import com.grade.service.ScoreService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,10 +21,13 @@ public class StudentScoreController {
 
     private final StudentMapper studentMapper;
     private final ScoreService scoreService;
+    private final OverviewService overviewService;
 
-    public StudentScoreController(StudentMapper studentMapper, ScoreService scoreService) {
+    public StudentScoreController(StudentMapper studentMapper, ScoreService scoreService,
+                                  OverviewService overviewService) {
         this.studentMapper = studentMapper;
         this.scoreService = scoreService;
+        this.overviewService = overviewService;
     }
 
     @GetMapping("/list")
@@ -35,6 +39,7 @@ public class StudentScoreController {
             return "student/scoreList";
         }
         model.addAttribute("items", scoreService.getStudentScoreViews(student.getId()));
+        model.addAttribute("ov", overviewService.studentOverview(student.getId()));
         return "student/scoreList";
     }
 }

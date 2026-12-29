@@ -2,38 +2,81 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>成绩录入 - 选择课程</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>成绩录入 - 选择课程 - 班级学生成绩管理系统</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div class="topbar">
-        <span class="brand"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</span>
-        <span><a href="/home">首页</a> <a href="/logout">退出登录</a></span>
+        <a class="brand" href="/home"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</a>
+        <span class="right">
+            <span class="who"><i class="fa-solid fa-user"></i> <span th:text="${session.loginUser.realName}"></span>（教师）</span>
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出</a>
+        </span>
     </div>
+
     <div class="container">
+        <div class="crumb">
+            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <span class="sep">/</span>
+            <span class="now">成绩录入</span>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <h2><span class="ic"><i class="fa-solid fa-pen-to-square"></i></span>成绩录入</h2>
+                <p class="sub">先选定「课程 + 班级 + 学期」，系统会列出该班全部学生，再逐个填写平时、期中、期末成绩。</p>
+            </div>
+        </div>
+
         <div class="card">
-            <h2>成绩录入：选择课程、班级、学期</h2>
-            <form action="/teacher/score/list" method="get">
-                <label>课程：
-                    <select name="courseId">
-                        <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.courseName}"></option>
-                    </select>
-                </label>
-                <label>班级：
-                    <select name="classId">
-                        <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.className}"></option>
-                    </select>
-                </label>
-                <label>学期：
-                    <select name="termId">
-                        <option th:each="t : ${terms}" th:value="${t.id}" th:text="${t.termName}"></option>
-                    </select>
-                </label>
-                <br><br>
-                <button type="submit">查询学生</button>
+            <h2><i class="fa-solid fa-list-check"></i> 第一步：选择录入范围</h2>
+
+            <div th:if="${#lists.isEmpty(courses) or #lists.isEmpty(classes)}" class="empty">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div class="t">暂时没有可录入的课程或班级</div>
+                <div>请联系管理员为你分配任课课程与班级。</div>
+            </div>
+
+            <form action="/teacher/score/list" method="get" th:if="${!#lists.isEmpty(courses) and !#lists.isEmpty(classes)}">
+                <div class="form-grid">
+                    <div class="field">
+                        <label><i class="fa-solid fa-book"></i> 课程</label>
+                        <select name="courseId">
+                            <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.courseName}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label><i class="fa-solid fa-users"></i> 班级</label>
+                        <select name="classId">
+                            <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.className}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label><i class="fa-solid fa-calendar-days"></i> 学期</label>
+                        <select name="termId">
+                            <option th:each="t : ${terms}" th:value="${t.id}" th:text="${t.termName}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit"><i class="fa-solid fa-arrow-right"></i> 查询学生名单</button>
+                    <a class="btn btn-ghost" href="/teacher/score/importSelect"><i class="fa-solid fa-file-import"></i> 改用批量导入</a>
+                </div>
             </form>
+
+            <p class="form-hint"><i class="fa-solid fa-circle-info"></i> 下拉里只列出你任教的课程与班级；学期来自管理员维护的学期表。</p>
+        </div>
+
+        <div class="backbar">
+            <div class="left">
+                <a class="back-link" href="/home"><i class="fa-solid fa-arrow-left"></i> 返回首页</a>
+            </div>
         </div>
     </div>
+
+    <div class="footer">班级学生成绩管理系统 · 教师端</div>
 </body>
 </html>

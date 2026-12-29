@@ -2,16 +2,17 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>学生首页 - 班级学生成绩管理系统</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div class="topbar">
-        <span class="brand"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</span>
+        <a class="brand" href="/home"><span class="logo"><i class="fa-solid fa-graduation-cap"></i></span>班级学生成绩管理系统</a>
         <span class="right">
             <span class="who"><i class="fa-solid fa-user"></i> <span th:text="${session.loginUser.realName}"></span>（学生）</span>
-            <a href="/home"><i class="fa-solid fa-house"></i> 首页</a>
+            <a href="/home" class="active"><i class="fa-solid fa-house"></i> 首页</a>
             <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出</a>
         </span>
     </div>
@@ -21,10 +22,48 @@
             <div>
                 <h1>你好，<span th:text="${session.loginUser.realName}"></span> 同学</h1>
                 <p>在这里可以查询你的各科成绩、班级排名与及格情况。</p>
+                <div class="hero-tags" th:if="${ov != null}">
+                    <span th:if="${ov.className != ''}"><i class="fa-solid fa-users"></i> <span th:text="${ov.className}"></span></span>
+                    <span><i class="fa-solid fa-id-card"></i> 学号 <span th:text="${ov.studentNo}"></span></span>
+                </div>
             </div>
             <div class="big-emoji"><i class="fa-solid fa-graduation-cap"></i></div>
         </div>
 
+        <div class="tiles" th:if="${ov != null}">
+            <div class="tile">
+                <span class="ti"><i class="fa-solid fa-book-open"></i></span>
+                <div>
+                    <div class="tv"><span th:text="${ov.courseCount}"></span><span class="unit">门</span></div>
+                    <div class="tk">已修课程</div>
+                </div>
+            </div>
+            <div class="tile ti-violet">
+                <span class="ti"><i class="fa-solid fa-chart-line"></i></span>
+                <div>
+                    <div class="tv"><span th:text="${ov.avg != null ? ov.avg : '—'}"></span></div>
+                    <div class="tk">平均总评</div>
+                </div>
+            </div>
+            <div class="tile ti-green">
+                <span class="ti"><i class="fa-solid fa-trophy"></i></span>
+                <div>
+                    <div class="tv"><span th:text="${ov.bestRank != null ? ov.bestRank : '—'}"></span><span class="unit" th:if="${ov.bestRank != null}">名</span></div>
+                    <div class="tk">最好班级排名</div>
+                </div>
+            </div>
+            <div class="tile" th:classappend="${ov.failCount > 0 ? 'ti-red' : 'ti-green'}">
+                <span class="ti"><i class="fa-solid fa-circle-check"></i></span>
+                <div>
+                    <div class="tv"><span th:text="${ov.passCount}"></span><span class="unit">门</span></div>
+                    <div class="tk">及格课程（共 <span th:text="${ov.gradedCount}"></span> 门已出分）</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-head">
+            <h2><span class="ic"><i class="fa-solid fa-layer-group"></i></span>功能入口</h2>
+        </div>
         <div class="menu">
             <a href="/student/score/list">
                 <span class="ic"><i class="fa-solid fa-magnifying-glass-chart"></i></span>
